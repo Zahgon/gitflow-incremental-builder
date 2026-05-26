@@ -7,15 +7,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
-
 import org.apache.maven.project.MavenProject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.gitflowincrementalbuilder.config.Configuration;
 import io.github.gitflowincrementalbuilder.jgit.DifferentFiles;
@@ -34,20 +31,21 @@ class ChangedProjects {
 
     private Logger logger = LoggerFactory.getLogger(ChangedProjects.class);
 
-    @Inject private DifferentFiles differentFiles;
-    @Inject private Modules modules;
-    @Inject private GitProvider gitProvider;
+    @Inject
+    private DifferentFiles differentFiles;
+
+    @Inject
+    private Modules modules;
+
+    @Inject
+    private GitProvider gitProvider;
 
     public static boolean isTestOnly(MavenProject project) {
-        return Boolean.TRUE.equals(project.getContextValue(CTX_TEST_ONLY));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Set<MavenProject> get(Configuration config) {
-        Map<Path, List<MavenProject>> modulesPathMap = modules.createPathMap(config.mavenSession);
-        Path projectRoot = gitProvider.getProjectRoot(config);
-        return differentFiles.get(config).stream()
-                .flatMap(path -> findProject(path, modulesPathMap, projectRoot).stream())
-                .collect(Collectors.toSet());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private List<MavenProject> findProject(Path diffPath, Map<Path, List<MavenProject>> modulesPathMap, Path projectRoot) {
@@ -78,8 +76,7 @@ class ChangedProjects {
         return changedReactorProjects;
     }
 
-    @SuppressFBWarnings(value = "NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE",
-               justification = "Extremely unlikely that getFileName() or getRoot() will return null here.")
+    @SuppressFBWarnings(value = "NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE", justification = "Extremely unlikely that getFileName() or getRoot() will return null here.")
     private Path stripSrcSubpath(Path path, Path projectRoot) {
         int elementIndex = 0;
         Path relativePath = projectRoot.relativize(path);

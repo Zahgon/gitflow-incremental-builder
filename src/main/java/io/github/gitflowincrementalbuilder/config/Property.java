@@ -10,7 +10,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,6 +23,7 @@ import org.slf4j.LoggerFactory;
  * </p>
  */
 public enum Property {
+
     /**
      * Logs the available properties etc.
      */
@@ -84,7 +84,6 @@ public enum Property {
      * Can be used to include only certain changed files from being detected as changed, reducing the number of modules to build.
      */
     includePathsMatching("", "ipm"),
-
     /**
      * Builds all modules, including upstream modules.
      */
@@ -129,7 +128,6 @@ public enum Property {
      * Disables special handling of explicitly selected projects (-pl, -f etc.).
      */
     disableSelectedProjectsHandling("false", "dsph", true),
-
     /**
      * Controls whether or not to fail on missing .git directory.
      */
@@ -138,7 +136,6 @@ public enum Property {
      * Controls whether or not to fail on any error.
      */
     failOnError("true", "foe", true),
-
     /**
      * Defines an optional logfile which GIB shall write all "impacted" modules to.
      */
@@ -161,10 +158,13 @@ public enum Property {
     private static final Logger LOGGER = LoggerFactory.getLogger(Property.class);
 
     private final String prefixedName;
+
     private final String prefixedShortName;
 
     private final List<String> nameCandidatesForSystemProperties;
+
     private final List<String> nameCandidatesForPluginProperties;
+
     private final List<String> nameCandidatesForProjectProperties;
 
     private final String defaultValue;
@@ -179,93 +179,70 @@ public enum Property {
         this.prefixedName = PREFIX + name();
         this.defaultValue = Objects.requireNonNull(defaultValue);
         this.prefixedShortName = PREFIX + unprefixedShortName;
-
-        this.nameCandidatesForSystemProperties = Stream.of(prefixedName, prefixedShortName, deprecatedPrefixedName())
-                .filter(Objects::nonNull)
-                .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
-        this.nameCandidatesForPluginProperties = Stream.of(name(), deprecatedName().orElse(null))
-                .filter(Objects::nonNull)
-                .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
-        this.nameCandidatesForProjectProperties = Stream.of(prefixedName, deprecatedPrefixedName())
-                .filter(Objects::nonNull)
-                .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
-
+        this.nameCandidatesForSystemProperties = Stream.of(prefixedName, prefixedShortName, deprecatedPrefixedName()).filter(Objects::nonNull).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
+        this.nameCandidatesForPluginProperties = Stream.of(name(), deprecatedName().orElse(null)).filter(Objects::nonNull).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
+        this.nameCandidatesForProjectProperties = Stream.of(prefixedName, deprecatedPrefixedName()).filter(Objects::nonNull).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         this.mapEmptyValueToTrue = mapNoValueToTrue;
     }
 
     private String exemplify() {
-        return String.format(
-                "%-83s<!-- or -D%-13s -->", "<" + prefixedName + ">" + defaultValue + "</" + prefixedName + ">", prefixedShortName + "=...");
+        return String.format("%-83s<!-- or -D%-13s -->", "<" + prefixedName + ">" + defaultValue + "</" + prefixedName + ">", prefixedShortName + "=...");
     }
 
     /**
      * @return the {@value #PREFIX}-prefixed full name.
      */
     public String prefixedName() {
-        return prefixedName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return the {@value #PREFIX}-prefixed short name.
      */
     public String prefixedShortName() {
-        return prefixedShortName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return the deprecated unprefixed name or {@code null} if there is no such deprecated name for this property
      */
     public Optional<String> deprecatedName() {
-        // might be overridden by specific enum instances
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return the deprecated prefixed name or {@code null} if there is no such deprecated name for this property
      */
     public final String deprecatedPrefixedName() {
-        return deprecatedName().map(PREFIX::concat).orElse(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ValueWithOriginContext getValueWithOriginContext(Properties pluginProperties, Properties projectProperties) {
-        Optional<ValueWithOriginContext> valueWithName = getValueWithOriginContext(nameCandidatesForPluginProperties, pluginProperties, "plugin");
-        if (!valueWithName.isPresent()) {
-            valueWithName = getValueWithOriginContext(nameCandidatesForSystemProperties, System.getProperties(), "system");
-        }
-        if (!valueWithName.isPresent()) {
-            valueWithName = getValueWithOriginContext(nameCandidatesForProjectProperties, projectProperties, "project");
-        }
-        ValueWithOriginContext finalValueWithOriginContext = valueWithName.orElseGet(() -> new ValueWithOriginContext(defaultValue, name(), "default"));
-        LOGGER.debug("{}", finalValueWithOriginContext);
-        return finalValueWithOriginContext;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getValue(Properties pluginProperties, Properties projectProperties) {
-        return getValueWithOriginContext(pluginProperties, projectProperties).value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Optional<String> getValueOpt(Properties pluginProperties, Properties projectProperties) {
-        final String value = getValue(pluginProperties, projectProperties);
-        return value.isEmpty() ? Optional.empty() : Optional.of(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getDefaultValue() {
-        return defaultValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isBoolean() {
-        return defaultValue.equals("true") || defaultValue.equals("false");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected Optional<Property> getPropertyToMigrateTo() {
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Optional<ValueWithOriginContext> getValueWithOriginContext(List<String> nameCandidates, Properties properties, String propertiesDesc) {
-        return properties.isEmpty() ? Optional.empty() : nameCandidates.stream()
-                .map(nameCandidate -> getValueWithOriginContext(nameCandidate, properties, propertiesDesc))
-                .filter(Objects::nonNull)
-                .findFirst();
+        return properties.isEmpty() ? Optional.empty() : nameCandidates.stream().map(nameCandidate -> getValueWithOriginContext(nameCandidate, properties, propertiesDesc)).filter(Objects::nonNull).findFirst();
     }
 
     private ValueWithOriginContext getValueWithOriginContext(String name, Properties properties, String propertiesDesc) {
@@ -276,13 +253,9 @@ public enum Property {
         boolean prefixed = name.startsWith(PREFIX);
         String deprecatedName = prefixed ? deprecatedPrefixedName() : deprecatedName().orElse(null);
         if (name.equals(deprecatedName)) {
-            LOGGER.warn("'{}' has been renamed to '{}' and the old name will be removed in an upcoming release. Please adjust your configuration!",
-                    deprecatedName, prefixed ? prefixedName : name());
+            LOGGER.warn("'{}' has been renamed to '{}' and the old name will be removed in an upcoming release. Please adjust your configuration!", deprecatedName, prefixed ? prefixedName : name());
         }
-        getPropertyToMigrateTo().ifPresent(prop -> LOGGER.warn("'{}' is deprecated and will be removed in an upcoming release. Please migrate to '{}'!", name,
-                prefixed
-                        ? prop.prefixedName + (name.equals(prefixedShortName) ? " (" + prop.prefixedShortName + ")" : "")
-                        : prop.name()));
+        getPropertyToMigrateTo().ifPresent(prop -> LOGGER.warn("'{}' is deprecated and will be removed in an upcoming release. Please migrate to '{}'!", name, prefixed ? prop.prefixedName + (name.equals(prefixedShortName) ? " (" + prop.prefixedShortName + ")" : "") : prop.name()));
         if (mapEmptyValueToTrue && value.isEmpty()) {
             value = "true";
         }
@@ -290,56 +263,24 @@ public enum Property {
     }
 
     public static void checkProperties(Properties pluginProperties, Properties projectProperties) {
-        String errorDetails = "";
-
-        String invalidSystemPropertyNames = checkProperties(System.getProperties(), true, p -> p.nameCandidatesForSystemProperties);
-        if (!invalidSystemPropertyNames.isEmpty()) {
-            errorDetails += "\n\tinvalid system properties:\n\t\t" + invalidSystemPropertyNames;
-        }
-
-        String invalidPluginPropertyNames = checkProperties(pluginProperties, false, p -> p.nameCandidatesForPluginProperties);
-        if (!invalidPluginPropertyNames.isEmpty()) {
-            errorDetails += "\n\tinvalid plugin properties:\n\t\t" + invalidPluginPropertyNames;
-        }
-
-        String invalidProjectPropertyNames = checkProperties(projectProperties, true, p -> p.nameCandidatesForProjectProperties);
-        if (!invalidProjectPropertyNames.isEmpty()) {
-            errorDetails += "\n\tinvalid project properties:\n\t\t" + invalidProjectPropertyNames;
-        }
-
-        if (!errorDetails.isEmpty()) {
-            throw new IllegalArgumentException(String.format(
-                    "Invalid GIB properties found:%s%n%nAllowed properties:%n%s%nFor a plugin-<configuration>, use the properties without the %s prefix.",
-                    errorDetails,
-                    Property.exemplifyAll(),
-                    PREFIX));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String checkProperties(Properties properties, boolean prefixed, Function<Property, List<String>> availableNamesProvider) {
-        Set<String> allAvailableNames = Arrays.stream(Property.values())
-                .flatMap(p -> availableNamesProvider.apply(p).stream())
-                .collect(Collectors.toSet());
-
-        return properties.isEmpty() ? "" : properties.keySet().stream()
-                .map(k -> (String) k)
-                .filter(k -> (!prefixed || k.startsWith(Property.PREFIX)) && !allAvailableNames.contains(k))
-                .collect(Collectors.joining("\n\t\t"));
+        Set<String> allAvailableNames = Arrays.stream(Property.values()).flatMap(p -> availableNamesProvider.apply(p).stream()).collect(Collectors.toSet());
+        return properties.isEmpty() ? "" : properties.keySet().stream().map(k -> (String) k).filter(k -> (!prefixed || k.startsWith(Property.PREFIX)) && !allAvailableNames.contains(k)).collect(Collectors.joining("\n\t\t"));
     }
 
     public static String exemplifyAll() {
-        StringBuilder builder = new StringBuilder();
-        builder.append("<properties>\n");
-        for (Property value :Property.values()) {
-            builder.append("    ").append(value.exemplify()).append("\n");
-        }
-        builder.append("</properties>\n");
-        return builder.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static class ValueWithOriginContext {
+
         public final String value;
+
         public final String originName;
+
         public final String originProperties;
 
         protected ValueWithOriginContext(String value, String originName, String originProperties) {
@@ -350,7 +291,7 @@ public enum Property {
 
         @Override
         public String toString() {
-            return "From " + originProperties + ": " + originName + "=" + value;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

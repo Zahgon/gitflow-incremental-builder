@@ -6,15 +6,12 @@ import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Optional;
-
 import javax.inject.Named;
 import javax.inject.Singleton;
-
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import io.github.gitflowincrementalbuilder.SkipExecutionException;
 import io.github.gitflowincrementalbuilder.config.Configuration;
 
@@ -35,33 +32,19 @@ public class GitProvider {
      * @return a {@link Git} instance
      */
     Git get(Configuration config) {
-        if (git == null) {
-            try {
-                git = setupGit(config);
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        }
-        return git;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Path getProjectRoot(Configuration config) {
-        return get(config).getRepository().getDirectory().toPath().getParent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getCurrentBranch(Configuration config) {
-        try {
-            return get(config).getRepository().getBranch();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close() {
-        if (git != null) {
-            git.close();
-            git.getRepository().close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Git setupGit(Configuration config) throws IOException {
@@ -69,8 +52,7 @@ public class GitProvider {
         File pomDir = config.currentProject.getBasedir();
         builder.findGitDir(pomDir);
         if (builder.getGitDir() == null) {
-            String gitDirNotFoundMessage = "Git repository root directory not found ascending from current working directory:'"
-                    + pomDir + "'.";
+            String gitDirNotFoundMessage = "Git repository root directory not found ascending from current working directory:'" + pomDir + "'.";
             logger.warn(gitDirNotFoundMessage + " Next step is determined by failOnMissingGitDir property.");
             if (config.failOnMissingGitDir) {
                 throw new IllegalArgumentException(gitDirNotFoundMessage);
@@ -85,11 +67,6 @@ public class GitProvider {
     }
 
     private static boolean isWorktree(FileRepositoryBuilder builder) {
-        return Optional.ofNullable(builder.getGitDir().toPath().getParent())
-                .filter(parent -> parent.getFileName().toString().equals("worktrees"))
-                .map(Path::getParent)
-                .filter(Objects::nonNull)
-                .map(parentParent -> parentParent.getFileName().toString().equals(".git"))
-                .orElse(false);
+        return Optional.ofNullable(builder.getGitDir().toPath().getParent()).filter(parent -> parent.getFileName().toString().equals("worktrees")).map(Path::getParent).filter(Objects::nonNull).map(parentParent -> parentParent.getFileName().toString().equals(".git")).orElse(false);
     }
 }

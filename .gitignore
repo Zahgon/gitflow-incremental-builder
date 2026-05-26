@@ -11,3 +11,8 @@
 .settings/
 .*.md.html
 *.log
+
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import org.eclipse.jgit.errors.UnsupportedCredentialItem;
 import org.eclipse.jgit.transport.CredentialItem;
 import org.eclipse.jgit.transport.CredentialsProvider;
@@ -40,6 +39,7 @@ class HttpDelegatingCredentialsProvider extends CredentialsProvider {
     private Logger logger = LoggerFactory.getLogger(HttpDelegatingCredentialsProvider.class);
 
     private final Path projectDir;
+
     private final Map<String, String> additionalNativeGitEnvironment;
 
     private final Map<URIish, CredentialsPair> credentials = new HashMap<>();
@@ -51,89 +51,46 @@ class HttpDelegatingCredentialsProvider extends CredentialsProvider {
 
     @Override
     public boolean isInteractive() {
-        // possibly interactive in case some credential helper asks for input
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean supports(CredentialItem... items) {
-        return Arrays.stream(items)
-                .allMatch(item -> item instanceof CredentialItem.Username || item instanceof CredentialItem.Password);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean get(URIish uri, CredentialItem... items) throws UnsupportedCredentialItem {
-
-        // only handle HTTP(s)
-        if (uri.getScheme() != null && !uri.getScheme().startsWith("http")) {
-            return false;
-        }
-
-        CredentialsPair credentialsPair = credentials.computeIfAbsent(uri, u -> {
-            try {
-                return lookupCredentials(uri);
-            } catch (IOException | InterruptedException | RuntimeException e) {
-                logger.warn("Failed to look up credentials via 'git credential fill' for: " + uri, e);
-                return null;
-            }
-        });
-        if (credentialsPair == null) {
-            return false;
-        }
-
-        // map extracted credentials to CredentialItems, see also: org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider
-        for (CredentialItem item : items) {
-            if (item instanceof CredentialItem.Username) {
-                ((CredentialItem.Username) item).setValue(credentialsPair.username);
-            } else if (item instanceof CredentialItem.Password) {
-                ((CredentialItem.Password) item).setValue(credentialsPair.password);
-            } else if (item instanceof CredentialItem.StringType && item.getPromptText().equals("Password: ")) {
-                ((CredentialItem.StringType) item).setValue(new String(credentialsPair.password));
-            } else {
-                throw new UnsupportedCredentialItem(uri, item.getClass().getName() + ":" + item.getPromptText());
-            }
-        }
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    // see also: org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider.clear()
-    public void reset(URIish uri) {
-        Optional.ofNullable(credentials.remove(uri))
-                .ifPresent(credPair -> {
-                    credPair.username = null;
-                    Arrays.fill(credPair.password, (char) 0);
-                    credPair.password = null;
-                });
+    public // see also: org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider.clear()
+    void reset(URIish uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void resetAll() {
-        new HashSet<>(credentials.keySet()).forEach(this::reset);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private CredentialsPair lookupCredentials(URIish uri) throws IOException, InterruptedException {
         // utilize JGit command execution capabilities
         FS fs = FS.detect();
-        ProcessBuilder procBuilder = fs.runInShell("git", new String[] {"credential", "fill"});
-
+        ProcessBuilder procBuilder = fs.runInShell("git", new String[] { "credential", "fill" });
         // prevent native git from requesting console input (not implemented)
         procBuilder.environment().put("GIT_TERMINAL_PROMPT", "0");
-
         // add additional environment entries, if present (test only)
         if (!additionalNativeGitEnvironment.isEmpty()) {
             procBuilder.environment().putAll(additionalNativeGitEnvironment);
         }
         procBuilder.directory(projectDir.toFile());
-
         ExecutionResult result = fs.execute(procBuilder, new ByteArrayInputStream(buildGitCommandInput(uri).getBytes(Charset.defaultCharset())));
         if (result.getRc() != 0) {
             logger.info(bufferToString(result.getStdout()));
             logger.error(bufferToString(result.getStderr()));
-            throw new IllegalStateException("Native Git invocation failed with return code " + result.getRc()
-                    + ". See previous log output for more details.");
+            throw new IllegalStateException("Native Git invocation failed with return code " + result.getRc() + ". See previous log output for more details.");
         }
-
         return extractCredentials(bufferToString(result.getStdout()));
     }
 
@@ -146,11 +103,8 @@ class HttpDelegatingCredentialsProvider extends CredentialsProvider {
             builder.append(":").append(uri.getPort());
         }
         builder.append("\n");
-        Optional.ofNullable(uri.getPath())
-                .map(path -> path.startsWith("/") ? path.substring(1) : path)
-                .ifPresent(path -> builder.append("path=").append(path).append("\n"));
-        Optional.ofNullable(uri.getUser())
-                .ifPresent(user -> builder.append("username=").append(user).append("\n"));
+        Optional.ofNullable(uri.getPath()).map(path -> path.startsWith("/") ? path.substring(1) : path).ifPresent(path -> builder.append("path=").append(path).append("\n"));
+        Optional.ofNullable(uri.getUser()).ifPresent(user -> builder.append("username=").append(user).append("\n"));
         return builder.toString();
     }
 
@@ -170,7 +124,6 @@ class HttpDelegatingCredentialsProvider extends CredentialsProvider {
             throw new IllegalStateException("Could not find password in native Git output");
         }
         char[] password = matcher.group().toCharArray();
-
         CredentialsPair credPair = new CredentialsPair();
         credPair.username = username;
         credPair.password = password;
@@ -178,7 +131,9 @@ class HttpDelegatingCredentialsProvider extends CredentialsProvider {
     }
 
     private static class CredentialsPair {
+
         private String username;
+
         private char[] password;
     }
 }

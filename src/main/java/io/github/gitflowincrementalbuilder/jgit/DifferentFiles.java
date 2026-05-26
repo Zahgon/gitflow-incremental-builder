@@ -8,11 +8,9 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
-
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.Status;
 import org.eclipse.jgit.api.errors.GitAPIException;
@@ -27,7 +25,6 @@ import org.eclipse.jgit.treewalk.TreeWalk;
 import org.eclipse.jgit.treewalk.filter.TreeFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.gitflowincrementalbuilder.SkipExecutionException;
 import io.github.gitflowincrementalbuilder.config.Configuration;
@@ -37,42 +34,22 @@ import io.github.gitflowincrementalbuilder.config.Configuration;
 public class DifferentFiles {
 
     private static final String HEAD = "HEAD";
+
     private static final String REFS_REMOTES = "refs/remotes/";
+
     private static final String REFS_HEADS = "refs/heads/";
+
     private static final String REFS_TAGS = "refs/tags/";
 
     private Logger logger = LoggerFactory.getLogger(DifferentFiles.class);
 
-    @Inject private GitProvider gitProvider;
+    @Inject
+    private GitProvider gitProvider;
 
     private final Map<String, String> additionalNativeGitEnvironment = new HashMap<>();
 
     public Set<Path> get(Configuration config) {
-        Set<Path> paths = new HashSet<>();
-
-        Worker worker = null;
-        try {
-            worker = new Worker(gitProvider.get(config), config);
-
-            worker.fetch();
-            worker.checkout();
-            if (!config.disableBranchComparison) {
-                paths.addAll(worker.getBranchDiff());
-            }
-            if (config.uncommitted || config.untracked) {
-                paths.addAll(worker.getChangesFromStatus());
-            }
-        } catch (GitAPIException | IOException e) {
-            throw new IllegalStateException("Failed to get file differences", e);
-        } finally {
-            if (worker != null) {
-                worker.credentialsProvider.resetAll();
-            }
-        }
-        if (!paths.isEmpty() && logger.isDebugEnabled()) {
-            logger.debug("Changed files:\n\t" + paths.stream().map(Path::toString).collect(Collectors.joining("\n\t")));
-        }
-        return paths;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -82,14 +59,17 @@ public class DifferentFiles {
      * @param value environment value for {@link HttpDelegatingCredentialsProvider#DelegatingCredentialsProvider(Path, Map)}
      */
     void putAdditionalNativeGitEnvironment(String key, String value) {
-        additionalNativeGitEnvironment.put(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private class Worker {
 
         private final Git git;
+
         private final Path workTree;
+
         private final Configuration configuration;
+
         private final HttpDelegatingCredentialsProvider credentialsProvider;
 
         @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Finalizers are deprecated.")
@@ -112,7 +92,7 @@ public class DifferentFiles {
         }
 
         private void checkout() throws IOException, GitAPIException {
-            if (! (HEAD.equals(configuration.baseBranch) || configuration.baseBranch.startsWith("worktrees/")) && ! git.getRepository().getFullBranch().equals(configuration.baseBranch)) {
+            if (!(HEAD.equals(configuration.baseBranch) || configuration.baseBranch.startsWith("worktrees/")) && !git.getRepository().getFullBranch().equals(configuration.baseBranch)) {
                 logger.info("Checking out base branch " + configuration.baseBranch);
                 git.checkout().setName(configuration.baseBranch).call();
             }
@@ -135,18 +115,12 @@ public class DifferentFiles {
                 remoteName = getSingleRemoteName();
                 spec = branchName + ":" + branchName;
             } else if (!branchName.startsWith(REFS_REMOTES)) {
-                throw new IllegalArgumentException("Cannot fetch local " + (reference ? "reference" : "base") + " branch '" + branchName + "'. "
-                        + "Only remote tracking branches can be fetched, meaning branches starting with '" + REFS_REMOTES + "'. "
-                        + "Make sure to not confuse remote tracking branches with local branches, 'git branch -a' is your friend!");
+                throw new IllegalArgumentException("Cannot fetch local " + (reference ? "reference" : "base") + " branch '" + branchName + "'. " + "Only remote tracking branches can be fetched, meaning branches starting with '" + REFS_REMOTES + "'. " + "Make sure to not confuse remote tracking branches with local branches, 'git branch -a' is your friend!");
             } else {
                 remoteName = extractRemoteName(branchName);
                 spec = REFS_HEADS + extractShortName(remoteName, branchName) + ":" + branchName;
             }
-            git.fetch()
-                    .setCredentialsProvider(credentialsProvider)
-                    .setRemote(remoteName)
-                    .setRefSpecs(new RefSpec(spec))
-                    .call();
+            git.fetch().setCredentialsProvider(credentialsProvider).setRemote(remoteName).setRefSpecs(new RefSpec(spec)).call();
         }
 
         private String getSingleRemoteName() {
@@ -169,9 +143,7 @@ public class DifferentFiles {
                 walk.markStart(walk.lookupCommit(referenceHeadCommit));
                 RevCommit commit = walk.next();
                 if (commit == null) {
-                    throw new IllegalStateException(String.format(
-                            "Cannot find merge base, try fetching more history.%n\tbase: %s%n\treference: %s",
-                            baseCommit, referenceHeadCommit));
+                    throw new IllegalStateException(String.format("Cannot find merge base, try fetching more history.%n\tbase: %s%n\treference: %s", baseCommit, referenceHeadCommit));
                 }
                 logger.info("Using merge base of id: " + commit.getId());
                 return commit;
@@ -192,25 +164,16 @@ public class DifferentFiles {
         private RevCommit getBranchCommit(String branchName, boolean reference) throws IOException {
             Repository repository = git.getRepository();
             ObjectId objectId = repository.resolve(branchName);
-
             boolean isRemoteTrackingBranch = branchName.startsWith(REFS_REMOTES);
-            String branchDesc = String.format("%s %s branch '%s'",
-                    isRemoteTrackingBranch ? "remote tracking" : "local",
-                    reference ? "reference" : "base",
-                    branchName);
+            String branchDesc = String.format("%s %s branch '%s'", isRemoteTrackingBranch ? "remote tracking" : "local", reference ? "reference" : "base", branchName);
             if (objectId == null) {
                 if (repository.simplify(branchName) != null) {
-                    throw new SkipExecutionException("Could not get Git ObjectId for " + branchDesc
-                            + ". Is this repository empty (no commits yet)?");
+                    throw new SkipExecutionException("Could not get Git ObjectId for " + branchDesc + ". Is this repository empty (no commits yet)?");
                 }
                 if (isRemoteTrackingBranch && repository.getRemoteNames().isEmpty()) {
-                    throw new SkipExecutionException("Could not get Git ObjectId for " + branchDesc
-                            + ". No remotes found at all, push still pending?");
+                    throw new SkipExecutionException("Could not get Git ObjectId for " + branchDesc + ". No remotes found at all, push still pending?");
                 }
-                throw new IllegalArgumentException("Git " + branchDesc + " not found. "
-                        + "Make sure it exists by creating it explicitly via 'git branch/checkout/switch ...' "
-                        + "or by fetching it from the remote repository via 'git fetch <remote> <branch>:<branch>' (or just 'git fetch <branch>'). "
-                        + "Also make sure to not confuse remote tracking branches (refs/remotes/...) with local branches, 'git branch -a' is your friend!");
+                throw new IllegalArgumentException("Git " + branchDesc + " not found. " + "Make sure it exists by creating it explicitly via 'git branch/checkout/switch ...' " + "or by fetching it from the remote repository via 'git fetch <remote> <branch>:<branch>' (or just 'git fetch <branch>'). " + "Also make sure to not confuse remote tracking branches (refs/remotes/...) with local branches, 'git branch -a' is your friend!");
             }
             try (final RevWalk walk = new RevWalk(repository)) {
                 RevCommit commit = walk.parseCommit(objectId);
@@ -228,12 +191,7 @@ public class DifferentFiles {
             if (configuration.untracked) {
                 changes.addAll(status.getUntracked());
             }
-            return changes.stream()
-                    .map(Paths::get)
-                    .map(Path::normalize)
-                    .filter(this::pathIncluded)
-                    .map(workTree::resolve)
-                    .collect(Collectors.toSet());
+            return changes.stream().map(Paths::get).map(Path::normalize).filter(this::pathIncluded).map(workTree::resolve).collect(Collectors.toSet());
         }
 
         private RevCommit resolveReference(RevCommit base) throws IOException {

@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 class LazyValue<T> implements Supplier<T> {
 
     private T value;
+
     private final Supplier<T> initializer;
 
     public LazyValue(Supplier<T> initializer) {
@@ -13,9 +14,6 @@ class LazyValue<T> implements Supplier<T> {
 
     @Override
     public T get() {
-        if (value == null) {
-            value = initializer.get();
-        }
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

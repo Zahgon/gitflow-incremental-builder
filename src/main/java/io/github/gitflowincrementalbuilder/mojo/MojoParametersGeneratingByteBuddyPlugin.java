@@ -3,13 +3,11 @@ package io.github.gitflowincrementalbuilder.mojo;
 import java.io.IOException;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Modifier;
-
 import org.apache.maven.plugins.annotations.InstantiationStrategy;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
-
 import io.github.gitflowincrementalbuilder.config.Property;
 import net.bytebuddy.build.BuildLogger;
 import net.bytebuddy.build.Plugin;
@@ -62,29 +60,17 @@ public class MojoParametersGeneratingByteBuddyPlugin implements Plugin {
 
     @Override
     public boolean matches(TypeDescription target) {
-        if (target == null) {
-            return false;
-        }
-        String actualName = target.getActualName();
-        return actualName.equals(FakeMojo.class.getName()) || actualName.equals(Property.class.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Builder<?> apply(Builder<?> initialBuilder, TypeDescription typeDescription, ClassFileLocator classFileLocator) {
-        Builder<?> builder = initialBuilder;
-        if (typeDescription.getActualName().equals(FakeMojo.class.getName())
-                && typeDescription.getDeclaredFields().isEmpty()) {
-            builder = transformFakeMojo(builder);
-        } else if (typeDescription.getActualName().equals(Property.class.getName())
-                && !typeDescription.getDeclaredAnnotations().isAnnotationPresent(Mojo.class)) {
-            builder = transformPropertyEnum(builder);
-        }
-        return builder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        // nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Builder<?> transformFakeMojo(Builder<?> builder) {
@@ -110,79 +96,78 @@ public class MojoParametersGeneratingByteBuddyPlugin implements Plugin {
 
             @Override
             public String name() {
-                return FAKE_MOJO_NAME;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean threadSafe() {
-                return true;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             // just defaults from here on
-
             @Override
             public Class<? extends Annotation> annotationType() {
-                return Mojo.class;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean requiresReports() {
-                return false;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean requiresProject() {
-                return true;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean requiresOnline() {
-                return false;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean requiresDirectInvocation() {
-                return false;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public ResolutionScope requiresDependencyResolution() {
-                return ResolutionScope.NONE;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public ResolutionScope requiresDependencyCollection() {
-                return ResolutionScope.NONE;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public InstantiationStrategy instantiationStrategy() {
-                return InstantiationStrategy.PER_LOOKUP;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean inheritByDefault() {
-                return true;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public String executionStrategy() {
-                return "once-per-session";
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public LifecyclePhase defaultPhase() {
-                return LifecyclePhase.NONE;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public String configurator() {
-                return "";
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean aggregator() {
-                return false;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }
@@ -192,38 +177,37 @@ public class MojoParametersGeneratingByteBuddyPlugin implements Plugin {
 
             @Override
             public Class<? extends Annotation> annotationType() {
-                return Parameter.class;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean required() {
-                return false;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean readonly() {
-                return false;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public String property() {
-                return Property.PREFIX + property.name();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public String name() {
-                return property.name();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public String defaultValue() {
-                return property.getDefaultValue();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public String alias() {
-                // Cannot be used for the short name since in Eclipse this would then be a valid option to select (but only -D is allowed).
-                return "";
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }

@@ -2,7 +2,6 @@ package io.github.gitflowincrementalbuilder.mojo;
 
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
-
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 /**
@@ -15,9 +14,8 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 public class FakeMojo extends AbstractMojo {
 
     // bytebuddy will add members
-
     @Override
     public void execute() throws MojoExecutionException {
-        throw new MojoExecutionException("This fake goal/mojo shall not be executed!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

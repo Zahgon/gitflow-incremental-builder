@@ -6,10 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 import javax.inject.Named;
 import javax.inject.Singleton;
-
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.project.MavenProject;
 
@@ -25,11 +23,7 @@ class Modules {
      * @return project(s) mapped by path
      */
     public Map<Path, List<MavenProject>> createPathMap(MavenSession session) {
-        return session.getAllProjects().stream().collect(
-                Collectors.toMap(
-                        Modules::getPath,
-                        Collections::singletonList,
-                        (l1, l2) -> Stream.concat(l1.stream(), l2.stream()).collect(Collectors.toList())));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static Path getPath(MavenProject project) {
